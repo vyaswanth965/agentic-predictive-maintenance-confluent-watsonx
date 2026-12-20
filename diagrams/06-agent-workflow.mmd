@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph G["Steps 1-10: gather, then decide"]
+        direction LR
+        A["1. Parse<br/>alert"] --> B["2-5. History<br/>lookups x4"] --> C["6. Live<br/>10 s window"] --> D["7. Anomalies<br/>last 24 h"] --> E["8. Manual<br/>solutions"] --> F["9-10. Severity<br/>and option"]
+    end
+    G --> H{"technician_email<br/>present?"}
+    H -->|yes| I["11. Send Gmail<br/>must return before 12"]
+    H -->|no| K["Technician line:<br/>no recipient on file"]
+    I --> J{"is_success?"}
+    J -->|yes| L["Technician line:<br/>emailed at address"]
+    J -->|no| M["Technician line:<br/>email FAILED + error"]
+    K --> N["12. Print Alert Summary and stop"]
+    L --> N
+    M --> N

@@ -1,0 +1,10 @@
+flowchart LR
+    A["Poll<br/>equipment-alerts"] --> B["Strip header,<br/>parse JSON"]
+    B --> C{"Alerted in<br/>last 90 s?"}
+    C -->|yes| X["Drop"]
+    C -->|no| D["Look up<br/>technician"]
+    D --> H["Log alert to<br/>activity feed"]
+    H --> I{"Orchestrate<br/>credentials set?"}
+    I -->|no| Y["Stop: log only"]
+    I -->|yes| J["Call agent<br/>(IAM token)"]
+    J --> K["Log agent<br/>reply"]

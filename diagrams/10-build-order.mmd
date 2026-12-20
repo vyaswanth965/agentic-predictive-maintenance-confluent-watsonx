@@ -1,0 +1,9 @@
+flowchart LR
+    S1["1. Confluent Cloud<br/>cluster, topics, keys"] --> S2["2. Simulator<br/>publish first message"]
+    S2 --> S3["3. Flink SQL<br/>4 statements"]
+    S3 --> S4["4. Backend<br/>Docker: API, Postgres, MCP"]
+    S4 --> S5["5. ngrok + nginx<br/>public URL"]
+    S5 --> S6["6. Import into Orchestrate<br/>tools, KB, agents"]
+    S6 --> S7["7. Gmail<br/>OAuth + connection"]
+    S7 --> S8["8-9. Connect app,<br/>verify email"]
+    S8 --> S9["11. Inject and watch"]

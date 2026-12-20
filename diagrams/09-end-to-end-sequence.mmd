@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant S as Simulator
+    participant K as Kafka (sensor-readings)
+    participant F as Flink SQL
+    participant A as equipment-alerts
+    participant B as Bridge
+    participant G as Maintenance Agent
+    participant T as Tools + KB
+    participant M as Technician
+
+    S->>K: reading every 2s per series
+    K->>F: event stream
+    F->>F: 10s window, ARIMA score
+    F->>A: alert (score above 0.95)
+    A->>B: poll
+    B->>B: dedup, look up technician
+    B->>G: chat/completions with alert JSON
+    G->>T: history, parts, incidents, live window, anomalies, manual
+    G->>M: Gmail: triage report
+    G-->>B: Alert Summary
+    B->>B: log to activity feed

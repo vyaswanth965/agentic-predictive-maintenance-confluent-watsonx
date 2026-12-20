@@ -1,0 +1,11 @@
+flowchart LR
+    A["Summary says<br/>emailed"] --> B{"Gmail call in<br/>step history?"}
+    B -->|no| C{"Tool in the<br/>agent's tools?"}
+    C -->|no| C1["Re-attach tool;<br/>add to YAML tools:"]
+    C -->|yes| C2["Model skipped step 11:<br/>harden the prompt or<br/>enforce send outside model"]
+    B -->|yes| D{"Arguments<br/>populated?"}
+    D -->|no| D1["Name the three<br/>arguments in prompt"]
+    D -->|yes| E{"Tool response"}
+    E -->|"is_success"| E1["Check spam and<br/>seed address"]
+    E -->|"timeout or<br/>disconnected_apps"| E2["Grant expired:<br/>re-authorize<br/>draft and live"]
+    E -->|"team credentials"| E3["Authorize the<br/>draft connection"]

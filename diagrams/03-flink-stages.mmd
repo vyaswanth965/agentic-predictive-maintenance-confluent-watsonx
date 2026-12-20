@@ -1,0 +1,5 @@
+flowchart LR
+    A["sensor-readings<br/>event time + watermark"] --> B["Stage 1<br/>TUMBLE 10 s<br/>AVG(value) per<br/>machine, sensor"]
+    B --> C["Stage 2<br/>ML_DETECT_ANOMALIES<br/>(ARIMA) per series"]
+    C --> D["Stage 3<br/>score = deviation /<br/>band width<br/>keep score above 0.95"]
+    D --> E[("equipment-alerts")]

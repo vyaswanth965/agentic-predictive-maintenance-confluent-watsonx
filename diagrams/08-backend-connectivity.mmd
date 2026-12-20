@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph ORCH["watsonx Orchestrate (IBM cloud)"]
+        TOOLS["Python tools"]
+        SNAP[("SQLite snapshot<br/>bundled in the tool")]
+    end
+    subgraph LOCAL["Your machine"]
+        NG["ngrok tunnel<br/>static public URL"]
+        NX["nginx :9000<br/>routes by path"]
+        API["Investigator API :8080"]
+        MCP["MCP server :8000<br/>/sse and /messages"]
+        PG[("Postgres<br/>live history")]
+    end
+    KAFKA[("Confluent Cloud<br/>sensor-readings<br/>equipment-alerts")]
+
+    TOOLS -->|HTTPS| NG --> NX
+    NX -->|everything else| API
+    NX -.->|/sse, /messages| MCP
+    API --> PG
+    API -->|tails topics| KAFKA
+    TOOLS -.->|maintenance_history_lookup| SNAP

@@ -1,0 +1,43 @@
+flowchart LR
+    subgraph Edge["Sensors (simulated)"]
+        SIM["Simulator<br/>4 machines x 3 sensors"]
+    end
+
+    subgraph CC["Confluent Cloud"]
+        T1[("sensor-readings<br/>4 partitions")]
+        SR["Schema Registry<br/>JSON Schema"]
+        FL["Flink SQL<br/>10s TUMBLE + ARIMA"]
+        T2[("equipment-alerts")]
+        T1 --- SR
+        T1 --> FL --> T2
+    end
+
+    subgraph Bridge["Local bridge"]
+        BR["alert_consumer.py<br/>dedup + technician lookup"]
+    end
+
+    subgraph WXO["watsonx Orchestrate"]
+        AG["Maintenance Agent"]
+        KB[("Runbook KB<br/>REM-MAN-24")]
+        TL["Python tools"]
+        GM["Gmail tool"]
+        AG --- KB
+        AG --> TL
+        AG --> GM
+    end
+
+    subgraph Backend["Backend services"]
+        API["Investigator API"]
+        PG[("Postgres")]
+        SQ[("SQLite snapshot<br/>history bundle")]
+        API --- PG
+    end
+
+    SIM --> T1
+    T2 --> BR --> AG
+    TL -->|HTTP| API
+    TL -.reads.-> SQ
+    TL -->|tails topics| T1
+    GM --> MAIL["Technician inbox"]
+    BR -->|POST /agent_activity| API
+    UI["Streamlit dashboard"] --> API

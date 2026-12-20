@@ -1,0 +1,8 @@
+flowchart LR
+    W["10 s window average"] --> G1{"At least 15 windows<br/>seen for this series?"}
+    G1 -->|no| N1["Warm-up: never flagged"]
+    G1 -->|yes| G2{"ARIMA says<br/>is_anomaly?"}
+    G2 -->|no| N2["Normal"]
+    G2 -->|yes| G3{"Deviation / band width<br/>above 0.95?"}
+    G3 -->|no| N3["Anomalous but mild:<br/>filtered out"]
+    G3 -->|yes| OUT[("equipment-alerts")]

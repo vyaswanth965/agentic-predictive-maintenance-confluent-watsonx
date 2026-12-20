@@ -1,0 +1,7 @@
+flowchart LR
+    A["Dominant fix<br/>from history"] --> B{"History<br/>found?"}
+    B -->|no| C["Option A<br/>say: no prior history"]
+    B -->|yes| D["Parse section<br/>+ option letter"]
+    D --> E{"Option in the<br/>manual block?"}
+    E -->|yes| F["Recommend it<br/>(historical winner)"]
+    E -->|no| G["Option A<br/>+ discrepancy note"]

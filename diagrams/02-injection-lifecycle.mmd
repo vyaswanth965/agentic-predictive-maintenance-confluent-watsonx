@@ -1,0 +1,5 @@
+flowchart LR
+    A["Inject<br/>machine, sensor,<br/>intensity"] --> B["Ramp up<br/>20 s<br/>ramp 0 to 1"]
+    B --> C["Hold<br/>10 s + max(20, 40/intensity) s<br/>ramp = 1"]
+    C --> D["Ramp down<br/>random 15-25 s<br/>ramp 1 to 0"]
+    D --> E["Cleared<br/>removed<br/>automatically"]
