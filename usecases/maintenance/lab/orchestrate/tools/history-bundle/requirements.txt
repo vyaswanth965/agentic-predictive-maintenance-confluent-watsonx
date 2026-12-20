@@ -1,0 +1,1 @@
+# Stdlib sqlite3 is sufficient — no runtime deps for this tool.

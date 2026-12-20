@@ -1,0 +1,52 @@
+## lab/run/docker-compose.yml
+##
+## Local run stack for the student lab.  Starts the app, simulator, and bridge
+## consumer against a separately-running investigator-api (see
+## instructor/deploy/ for the investigator-api stack).
+##
+## Prerequisites:
+##   INVESTIGATOR_API_URL must be set in ../.env (or exported) before running.
+##   The investigator-api must be reachable at that URL.
+##
+## Usage (from this directory):
+##   docker compose up --build
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: app/docker/app.Dockerfile
+    container_name: maintenance-app
+    restart: unless-stopped
+    env_file:
+      - path: ../.env
+        required: false
+    ports:
+      - "8501:8080"
+
+  simulator:
+    build:
+      context: ..
+      dockerfile: app/docker/simulator.Dockerfile
+    container_name: maintenance-simulator
+    restart: unless-stopped
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      SIMULATOR_CONTROL_BIND: 0.0.0.0
+      SIMULATOR_CONTROL_PORT: "8090"
+    ports:
+      - "8090:8090"
+
+  bridge:
+    build:
+      context: ..
+      dockerfile: app/docker/bridge.Dockerfile
+    container_name: maintenance-bridge
+    restart: unless-stopped
+    env_file:
+      - path: ../.env
+        required: false
+    ports:
+      - "8081:8080"

@@ -1,0 +1,17 @@
+# One external port (8080). Route by path.
+:8080 {
+    # Chat sidecar — handles `/chat.html` and any `/chat.html?v=...` cache-bust
+    handle /chat.html* {
+        reverse_proxy 127.0.0.1:8060
+    }
+
+    # Streamlit on everything else. Caddy auto-upgrades WebSocket for /_stcore.
+    handle {
+        reverse_proxy 127.0.0.1:8501
+    }
+
+    # Quiet the default access log.
+    log {
+        output discard
+    }
+}

@@ -1,0 +1,24 @@
+spec_version: v1
+kind: knowledge_base
+name: maintenance_manual
+description: >
+  Rotating Equipment Maintenance Manual (REM-MAN-24, Rev 2.4). Covers
+  temperature, vibration, and pressure anomalies on compressors, pumps,
+  and turbines. Each symptom section ends with two to four labeled Options
+  (Option A, B, C) describing name, steps, parts, expected duration, and
+  "when to choose this option". Used by maintenance_triage_agent when
+  forming the Recommended Action section of alert emails.
+
+# Paths are resolved relative to this YAML file by import.sh (it cd's into
+# this directory before invoking `orchestrate knowledge-bases import`).
+documents:
+  - ./runbook.pdf
+
+vector_index:
+  embeddings_model_name: ibm/slate-125m-english-rtrvr-v2
+
+conversational_search_tool:
+  generation:
+    max_docs_passed_to_llm: 5
+  citations:
+    citations_shown: -1

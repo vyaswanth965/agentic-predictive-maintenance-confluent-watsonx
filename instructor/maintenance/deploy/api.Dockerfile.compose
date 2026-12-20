@@ -1,0 +1,27 @@
+## investigator-api — pure FastAPI image for the Docker Compose stack.
+##
+## This image is intentionally Postgres-free. In the instructor compose stack,
+## Postgres runs as a separate service and the API connects over the Docker
+## network at postgres:5432. The INVESTIGATOR_DATABASE_URL env var is
+## overridden in the instructor docker-compose so the API reaches the correct host.
+##
+## For the Code Engine deploy path, use instructor/maintenance/deploy/api.Dockerfile
+## (which embeds Postgres via the postgres:16 base image and api-entrypoint.sh).
+##
+##   Build context:  . (repo root)
+##   Dockerfile:     instructor/maintenance/deploy/api.Dockerfile.compose
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY instructor/maintenance/investigator/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY instructor/maintenance/investigator/ investigator_api/
+
+ENV PYTHONUNBUFFERED=1 \
+    PORT=8080
+
+EXPOSE 8080
+
+CMD ["uvicorn", "investigator_api.main:app", "--host", "0.0.0.0", "--port", "8080"]

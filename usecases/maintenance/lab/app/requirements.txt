@@ -1,0 +1,14 @@
+confluent-kafka[schemaregistry,json-schema]>=2.4
+python-dotenv>=1.0
+streamlit>=1.33
+pandas>=2.2
+requests>=2.31
+psycopg[binary]>=3.1
+ibm-watsonx-orchestrate>=1.0
+
+# MCP server (instructor/mcp/) — only needed if running the MCP server in the
+# same venv rather than its own container / venv.
+httpx>=0.27
+mcp>=1.0
+starlette>=0.37
+uvicorn>=0.29

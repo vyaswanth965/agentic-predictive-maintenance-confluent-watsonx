@@ -1,0 +1,7 @@
+mcp>=1.0,<1.9
+# mcp<1.9 imports pydantic._internal._typing_extra.eval_type_backport, removed in pydantic 2.12+
+pydantic>=2.7,<2.12
+httpx>=0.27
+# SSE transport extras (only needed when MCP_TRANSPORT=sse)
+starlette>=0.37
+uvicorn>=0.29

@@ -436,5 +436,3 @@ The repository includes a further lab: an HTTP sink connector sends alerts to No
 - **Mind your data's age.** Anything bundled, cached or snapshotted will eventually disagree with the live system.
 
 Ready to build it? Continue with **[Part 2: the hands-on setup guide](./02-hands-on-setup-guide.md)**.
-
-<!-- AUTHOR TODO: add your repository URL, the architecture diagram image if you prefer an image over Mermaid, and a screenshot of the dashboard and the received email. -->

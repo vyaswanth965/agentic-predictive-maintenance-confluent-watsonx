@@ -1,0 +1,855 @@
+[
+    {
+        "id": "e3b69648ac87b4fb",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "9dc330894ef4cc00",
+        "type": "group",
+        "z": "e3b69648ac87b4fb",
+        "style": {
+            "stroke": "#999999",
+            "stroke-opacity": "1",
+            "fill": "none",
+            "fill-opacity": "1",
+            "label": true,
+            "label-position": "nw",
+            "color": "#a4a4a4"
+        },
+        "nodes": [
+            "c69c65b76b379e8b",
+            "bdb899d11f7fde45",
+            "0ded2da0656f64d0",
+            "ef934846ba1b601a",
+            "2669ba33ec56438a",
+            "547cb1e2dfa18c32",
+            "8265ee7d796bc833",
+            "24f7ef9c9acba2bb",
+            "6758e2189d8fd7cf",
+            "4de4195aab97c9a5"
+        ],
+        "x": 854,
+        "y": 499,
+        "w": 2022,
+        "h": 482
+    },
+    {
+        "id": "dbc0eea7a729dd94",
+        "type": "group",
+        "z": "e3b69648ac87b4fb",
+        "style": {
+            "stroke": "#999999",
+            "stroke-opacity": "1",
+            "fill": "none",
+            "fill-opacity": "1",
+            "label": true,
+            "label-position": "nw",
+            "color": "#a4a4a4"
+        },
+        "nodes": [
+            "5fb2beb24e91df34",
+            "e3da19cd132bb48b",
+            "9625441267bf114f",
+            "927ee1212f97182d",
+            "e39012664b2e9d85",
+            "8dba206f72d6c4d0",
+            "cfc4f46f813ebe39",
+            "44085391e7d48801",
+            "d4aa45d45731deb5",
+            "fe89a55706f4b438",
+            "19385ac8ea1deaf7",
+            "337a3561fbb29c47",
+            "237b50500e3e29c5",
+            "42bcb68ebd12e6cb",
+            "b333a34115a04774"
+        ],
+        "x": 854,
+        "y": 1119,
+        "w": 1492,
+        "h": 442
+    },
+    {
+        "id": "9528f8fe38bdea78",
+        "type": "group",
+        "z": "e3b69648ac87b4fb",
+        "style": {
+            "stroke": "#999999",
+            "stroke-opacity": "1",
+            "fill": "none",
+            "fill-opacity": "1",
+            "label": true,
+            "label-position": "nw",
+            "color": "#a4a4a4"
+        },
+        "nodes": [
+            "596c827f39027040",
+            "1ee2e87f92a25d8e",
+            "1e2f3794da1c98eb",
+            "f9daaecd3a417ebc",
+            "72e00458e0e44585",
+            "a6fd482d76625c14",
+            "cb9e634b7f5c389f"
+        ],
+        "x": 2434,
+        "y": 1119,
+        "w": 922,
+        "h": 262
+    },
+    {
+        "id": "24725f7253cc470c",
+        "type": "http in",
+        "z": "e3b69648ac87b4fb",
+        "name": "",
+        "url": "/equipment-alerts",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 300,
+        "y": 540,
+        "wires": [
+            [
+                "e0a52df800f43431",
+                "18d3c2dc17b255a4"
+            ]
+        ]
+    },
+    {
+        "id": "e0a52df800f43431",
+        "type": "function",
+        "z": "e3b69648ac87b4fb",
+        "name": "function 2",
+        "func": "//node.warn(msg.payload);\n\n// Extract fields safely\nconst machineId = msg.payload.machine_id;\nconst sensorType = msg.payload.sensor_type;\nconst value = msg.payload.value;\nconst isAnomaly = msg.payload.is_anomaly;\n\n// Default alert\nlet alert = \"normal\";\n\n// Rule 1: High temperature\nif (sensorType === \"temperature\" && value > 90) {\n    alert = `HIGH TEMPERATURE on ${machineId}`;\n}\n\n// Rule 2: ML anomaly\nif (isAnomaly === true) {\n    alert = `ANOMALY detected on ${machineId} (${sensorType})`;\n}\n\n// --------------------------------------------------\n// 🔥 DEDUPLICATION LOGIC\n// --------------------------------------------------\n\n// Create a unique signature for this event\nconst eventKey = `${machineId}|${sensorType}|${alert}`;\n\n// Get last event\nconst lastEvent = flow.get(\"last_event_key\");\n\n// If same as last → DROP\nif (lastEvent === eventKey) {\n    node.warn(\"Duplicate event dropped\");\n    return null; // 🚫 stop flow\n}\n\n// Save current event\nflow.set(\"last_event_key\", eventKey);\n\n// --------------------------------------------------\n// Final payload\n// --------------------------------------------------\nmsg.payload = {\n    machine_id: machineId,\n    sensor_type: sensorType,\n    value: value,\n    unit: msg.payload.unit,\n    facility: msg.payload.facility,\n    event_time: msg.payload.event_time,\n    alert: alert\n};\n\n// Preserve for downstream\nmsg.sensor_data = msg.payload;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 620,
+        "y": 540,
+        "wires": [
+            [
+                "e554d54954386a04",
+                "c69c65b76b379e8b"
+            ]
+        ]
+    },
+    {
+        "id": "18d3c2dc17b255a4",
+        "type": "http response",
+        "z": "e3b69648ac87b4fb",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 790,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "e554d54954386a04",
+        "type": "debug",
+        "z": "e3b69648ac87b4fb",
+        "name": "debug 25",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 820,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "5fb2beb24e91df34",
+        "type": "function",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "IAM token request",
+        "func": "const IAM_API_KEY = \"YOUR_IBM_CLOUD_API_KEY\";\n\n// --------------------------------------------------\n// SAVE ORIGINAL PAYLOAD\n// --------------------------------------------------\nmsg.original_payload = msg.payload;\n\n\nmsg.headers = {\n    \"Content-Type\": \"application/x-www-form-urlencoded\",\n    \"Accept\": \"application/json\"\n};\n\nmsg.payload =\n    \"grant_type=urn:ibm:params:oauth:grant-type:apikey&apikey=\"\n    + IAM_API_KEY;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 970,
+        "y": 1260,
+        "wires": [
+            [
+                "e3da19cd132bb48b"
+            ]
+        ]
+    },
+    {
+        "id": "e3da19cd132bb48b",
+        "type": "http request",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "Generate JWT Token (WxO)",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://iam.cloud.ibm.com/identity/token",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 1240,
+        "y": 1260,
+        "wires": [
+            [
+                "9625441267bf114f"
+            ]
+        ]
+    },
+    {
+        "id": "9625441267bf114f",
+        "type": "function",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "Extract token",
+        "func": "const token = msg.payload && msg.payload.access_token;\n\nif (!token) {\n  node.error(\"No token returned from IAM\", msg);\n  return null;\n}\n\nmsg.agent_token = token;\n\n// ✅ KEEP payload (DO NOT DELETE)\n// delete msg.payload; ❌ remove this line\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1490,
+        "y": 1260,
+        "wires": [
+            [
+                "927ee1212f97182d",
+                "44085391e7d48801"
+            ]
+        ]
+    },
+    {
+        "id": "927ee1212f97182d",
+        "type": "function",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "Trigger WxO with a request ",
+        "func": "// --------------------------------------------------\n// Orchestrate instance + agent IDs\n// --------------------------------------------------\nconst INSTANCE_URL =\n  \"https://api.us-south.watson-orchestrate.cloud.ibm.com/instances/YOUR_INSTANCE_ID\";\n\nconst AGENT_ID =\n  \"YOUR_MAXIMO_AGENT_ID\";\n\nconst url =\n  `${INSTANCE_URL.replace(/\\/$/, \"\")}/v1/orchestrate/${AGENT_ID}/chat/completions`;\n\n\n// --------------------------------------------------\n// Time helpers\n// --------------------------------------------------\nconst isoNow = new Date().toISOString();\n\nconst estNow = new Intl.DateTimeFormat(\"en-CA\", {\n    timeZone: \"America/New_York\",\n    year: \"numeric\",\n    month: \"2-digit\",\n    day: \"2-digit\",\n    hour: \"2-digit\",\n    minute: \"2-digit\",\n    second: \"2-digit\",\n    hour12: false\n}).format(new Date());\n\n\n// --------------------------------------------------\n// READ ORIGINAL PAYLOAD\n// --------------------------------------------------\nconst original = msg.original_payload || {};\n\nconst p = original.sensor_data || {};\n\nconst s = original.investigator_response || {};\n\n\n// --------------------------------------------------\n// SAFE investigator text extraction\n// --------------------------------------------------\nconst investigatorText =\n    (s.payload && s.payload.text)\n    || s.text\n    || \"No investigator response\";\n\n\n// --------------------------------------------------\n// DEBUG\n// --------------------------------------------------\nnode.warn(\"sensor_data:\");\nnode.warn(p);\n\nnode.warn(\"investigator_response:\");\nnode.warn(s);\n\n\n// --------------------------------------------------\n// Validate required fields\n// --------------------------------------------------\nif (!p.machine_id) {\n    node.error(\"Missing machine_id in sensor_data\", msg);\n    return null;\n}\n\n\n// --------------------------------------------------\n// Build user instruction\n// --------------------------------------------------\nconst user_text = `\nCreate work order.\n\nShort description:\n${p.machine_id} ${p.sensor_type || \"\"} alert\n\na\n\nDetails:\n\nAlert:\n${p.alert || \"No alert\"}\n\nMachine ID:\n${p.machine_id}\n\nSensor Type:\n${p.sensor_type || \"unknown\"}\n\nValue:\n${p.value || \"N/A\"} ${p.unit || \"\"}\n\nFacility:\n${p.facility || \"unknown\"}\n\nEvent Time:\n${p.event_time || \"unknown\"}\n\nClassify severity (low, medium, high)\nand recommend action.\n\nupdate the same work order with longdescription:\n\n${investigatorText}\n`;\n\n\n// --------------------------------------------------\n// HTTP request setup\n// --------------------------------------------------\nmsg.method = \"POST\";\n\nmsg.url = url;\n\nmsg.headers = {\n    \"Accept\": \"application/json\",\n    \"Content-Type\": \"application/json\",\n    \"Authorization\": `Bearer ${msg.agent_token}`\n};\n\n\n// --------------------------------------------------\n// Payload (ORCHESTRATE-COMPLIANT)\n// --------------------------------------------------\nmsg.payload = {\n    messages: [\n        {\n            role: \"user\",\n            content: user_text\n        }\n    ],\n\n    additional_parameters: {\n        date_iso: isoNow,\n        date_est: estNow\n    },\n\n    stream: false\n};\n\n\n// --------------------------------------------------\n// Return\n// --------------------------------------------------\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1740,
+        "y": 1260,
+        "wires": [
+            [
+                "e39012664b2e9d85"
+            ]
+        ]
+    },
+    {
+        "id": "e39012664b2e9d85",
+        "type": "function",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "Validate URL (Agent)",
+        "func": "if (typeof msg.url !== \"string\" || !/^https?:\\/\\//i.test(msg.url)) {\n  node.error(\"Invalid or missing Agent URL: \" + String(msg.url), msg);\n  return null;\n}\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1000,
+        "y": 1400,
+        "wires": [
+            [
+                "d4aa45d45731deb5"
+            ]
+        ]
+    },
+    {
+        "id": "8dba206f72d6c4d0",
+        "type": "comment",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "Needs_ur_update",
+        "info": "make sure to set your Project_id in Watsonx.ai.\nmake to asscoiate the runtime service",
+        "x": 990,
+        "y": 1280,
+        "wires": []
+    },
+    {
+        "id": "cfc4f46f813ebe39",
+        "type": "comment",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "Needs_ur_update",
+        "info": "MAKE SURE TO REVIEW: \n\nWxO instant link \nAgent ID \nAgent prompt ",
+        "x": 1690,
+        "y": 1280,
+        "wires": []
+    },
+    {
+        "id": "44085391e7d48801",
+        "type": "debug",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "debug 29",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1660,
+        "y": 1160,
+        "wires": []
+    },
+    {
+        "id": "c69c65b76b379e8b",
+        "type": "function",
+        "z": "e3b69648ac87b4fb",
+        "g": "9dc330894ef4cc00",
+        "name": "Enable Investigator Polling",
+        "func": "flow.set('investigator_listening', true);\n\nflow.set('current_sensor_data', {\n    machine_id: msg.payload.machine_id,\n    sensor_type: msg.payload.sensor_type,\n    value: msg.payload.value,\n    unit: msg.payload.unit,\n    facility: msg.payload.facility,\n    event_time: msg.payload.event_time,\n    alert: msg.payload.alert,\n    alert_start_ts: Date.now()\n});\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1000,
+        "y": 540,
+        "wires": [
+            [
+                "bdb899d11f7fde45",
+                "8265ee7d796bc833"
+            ]
+        ]
+    },
+    {
+        "id": "bdb899d11f7fde45",
+        "type": "trigger",
+        "z": "e3b69648ac87b4fb",
+        "g": "9dc330894ef4cc00",
+        "name": "Poll Every 5s Until Reset",
+        "op1": "poll",
+        "op2": "poll",
+        "op1type": "str",
+        "op2type": "str",
+        "duration": "-5",
+        "extend": false,
+        "overrideDelay": false,
+        "units": "s",
+        "reset": "",
+        "bytopic": "all",
+        "topic": "topic",
+        "outputs": 1,
+        "x": 1330,
+        "y": 540,
+        "wires": [
+            [
+                "0ded2da0656f64d0",
+                "24f7ef9c9acba2bb"
+            ]
+        ]
+    },
+    {
+        "id": "0ded2da0656f64d0",
+        "type": "function",
+        "z": "e3b69648ac87b4fb",
+        "g": "9dc330894ef4cc00",
+        "name": "Check Investigator Listening",
+        "func": "const listening = flow.get('investigator_listening');\n\nif (listening === true) {\n    return msg;\n}\n\nreturn null;",
+        "outputs": 1,
+        "x": 1660,
+        "y": 540,
+        "wires": [
+            [
+                "ef934846ba1b601a"
+            ]
+        ]
+    },
+    {
+        "id": "ef934846ba1b601a",
+        "type": "http request",
+        "z": "e3b69648ac87b4fb",
+        "g": "9dc330894ef4cc00",
+        "name": "Get Agent Activity",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://investigator-api.YOUR_DOMAIN/agent_activity?limit=1",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 1970,
+        "y": 540,
+        "wires": [
+            [
+                "2669ba33ec56438a",
+                "4de4195aab97c9a5"
+            ]
+        ]
+    },
+    {
+        "id": "2669ba33ec56438a",
+        "type": "function",
+        "z": "e3b69648ac87b4fb",
+        "g": "9dc330894ef4cc00",
+        "name": "Extract Latest Response",
+        "func": "const items = msg.payload.items;\n\nif (!items || items.length === 0) {\n    return null;\n}\n\nconst currentSensorData = flow.get('current_sensor_data');\n\nif (!currentSensorData) {\n    return null;\n}\n\nconst latestResponse = items.find(item => {\n\n    // Must be a response\n    if (item.payload.type !== 'response') {\n        return false;\n    }\n\n    // Must match machine\n    if (item.payload.machine_id !== currentSensorData.machine_id) {\n        return false;\n    }\n\n    // Must contain matching sensor type in text\n    const text = item.payload.text || \"\";\n\n    if (!text.includes(currentSensorData.sensor_type)) {\n        return false;\n    }\n\n    // Must be newer than current alert start\n    const responseTs = new Date(item.ts).getTime();\n\n    if (responseTs <= currentSensorData.alert_start_ts) {\n        return false;\n    }\n\n    return true;\n});\n\nif (!latestResponse) {\n    return null;\n}\n\nconst lastTs = flow.get('last_investigator_ts');\n\nif (latestResponse.ts === lastTs) {\n    return null;\n}\n\nflow.set('last_investigator_ts', latestResponse.ts);\n\nflow.set('investigator_listening', false);\n\n// --------------------------------------------------\n// GET SENSOR DATA\n// --------------------------------------------------\n\nconst sensorData = flow.get('current_sensor_data');\n\n// --------------------------------------------------\n// COMBINED PAYLOAD\n// --------------------------------------------------\n\nmsg.payload = {\n    sensor_data: sensorData,\n    investigator_response: latestResponse\n};\n\nmsg.reset = true;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2280,
+        "y": 540,
+        "wires": [
+            [
+                "547cb1e2dfa18c32",
+                "6758e2189d8fd7cf",
+                "bdb899d11f7fde45",
+                "5fb2beb24e91df34"
+            ]
+        ]
+    },
+    {
+        "id": "547cb1e2dfa18c32",
+        "type": "debug",
+        "z": "e3b69648ac87b4fb",
+        "g": "9dc330894ef4cc00",
+        "name": "Latest Investigator Response",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2630,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "8265ee7d796bc833",
+        "type": "debug",
+        "z": "e3b69648ac87b4fb",
+        "g": "9dc330894ef4cc00",
+        "name": "debug 30",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1410,
+        "y": 920,
+        "wires": []
+    },
+    {
+        "id": "24f7ef9c9acba2bb",
+        "type": "debug",
+        "z": "e3b69648ac87b4fb",
+        "g": "9dc330894ef4cc00",
+        "name": "debug 31",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1950,
+        "y": 940,
+        "wires": []
+    },
+    {
+        "id": "6758e2189d8fd7cf",
+        "type": "debug",
+        "z": "e3b69648ac87b4fb",
+        "g": "9dc330894ef4cc00",
+        "name": "debug 32",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2770,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "4de4195aab97c9a5",
+        "type": "debug",
+        "z": "e3b69648ac87b4fb",
+        "g": "9dc330894ef4cc00",
+        "name": "debug 33",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2690,
+        "y": 940,
+        "wires": []
+    },
+    {
+        "id": "7a7e0f1cda8f9ce1",
+        "type": "comment",
+        "z": "e3b69648ac87b4fb",
+        "name": "equipments-alerts recieve from Confluent",
+        "info": "",
+        "x": 340,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "00709dc3403e8960",
+        "type": "comment",
+        "z": "e3b69648ac87b4fb",
+        "name": "Create workorder flow (WxO)",
+        "info": "",
+        "x": 980,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "399d2ed7e76dcec8",
+        "type": "comment",
+        "z": "e3b69648ac87b4fb",
+        "name": "Update workorder flow (WxO)",
+        "info": "",
+        "x": 980,
+        "y": 1100,
+        "wires": []
+    },
+    {
+        "id": "d4aa45d45731deb5",
+        "type": "http request",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "POST Orchestrate Agent (once)",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [
+            {
+                "keyType": "other",
+                "keyValue": "Content-Type",
+                "valueType": "other",
+                "valueValue": "application/json"
+            },
+            {
+                "keyType": "other",
+                "keyValue": "Accept",
+                "valueType": "other",
+                "valueValue": "application/json"
+            }
+        ],
+        "x": 1350,
+        "y": 1400,
+        "wires": [
+            [
+                "fe89a55706f4b438"
+            ]
+        ]
+    },
+    {
+        "id": "fe89a55706f4b438",
+        "type": "json",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "Parse JSON Response",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 1620,
+        "y": 1400,
+        "wires": [
+            [
+                "19385ac8ea1deaf7"
+            ]
+        ]
+    },
+    {
+        "id": "19385ac8ea1deaf7",
+        "type": "function",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "Check success & store with parts",
+        "func": "// Extract and store JSON with PARTS array\n\nconst pick = (obj, path, dflt = \"\") => {\n    try {\n        return path.split(\".\").reduce((o, k) =>\n            (o && o[k] != null) ? o[k] : undefined, obj\n        ) ?? dflt;\n    } catch {\n        return dflt;\n    }\n};\n\nif (msg._retry == null) {\n    flow.set(\"orchestrate_retries\", 0);\n}\n\nnode.warn(\"📥 RECEIVED PAYLOAD:\");\nnode.warn(msg.payload);\n\nconst ok = msg.payload && msg.payload.choices &&\n    msg.payload.choices[0] &&\n    msg.payload.choices[0].message &&\n    msg.payload.choices[0].message.content;\n\nnode.warn(\"🔍 SUCCESS CHECK: \" + (ok ? \"✓ PASS\" : \"✗ FAIL\"));\n\nlet retries = Number(flow.get(\"orchestrate_retries\")) || 0;\nconst max = Number(flow.get(\"orchestrate_max_retries\")) > 0\n    ? Number(flow.get(\"orchestrate_max_retries\"))\n    : 10;\n\nif (ok) {\n    flow.set(\"orchestrate_retries\", 0);\n\n    try {\n        const content = pick(msg.payload, \"choices.0.message.content\", \"\");\n\n        node.warn(\"📝 EXTRACTED CONTENT:\");\n        node.warn(content);\n\n        let jsonContent = JSON.parse(content);\n\n        node.warn(\"✓ PARSED JSON:\");\n        node.warn(jsonContent);\n\n        // Create payload WITH parts array (11 fields)\n        const workOrder = {\n            status: \"created\",\n            workorder: jsonContent.wonum || jsonContent.workorder || \"WO_UNKNOWN\",\n            created_by: \"watsonx_orchestrate\",\n            description: \"Work order created and enriched by Orchestrate\",\n            estimated_hours: parseInt(jsonContent.estimated_hours) || 1,\n            facility: jsonContent.siteid || jsonContent.facility || \"BEDFORD\",\n            machine_id: jsonContent.location || jsonContent.machine_id || \"unknown\",\n            priority: parseInt(jsonContent.priority || jsonContent.wopriority) || 1,\n            technician_assigned: Boolean(jsonContent.technician_assigned),\n            timestamp: new Date().toISOString(),\n            parts: jsonContent.parts || []\n        };\n        global.set(\"latestWorkOrder\", workOrder);\n        global.set(\"trigger_send\", true);\n        //flow.set(\"latestWorkOrder\", workOrder);\n        //flow.set(\"trigger_send\", true);  // ← THIS IS THE ONLY NEW LINE\n\n        node.warn(\"✓ STORED WITH PARTS (11 fields):\");\n        node.warn(workOrder);\n        node.warn(\"✓ PARTS COUNT: \" + workOrder.parts.length);\n\n        const stored = flow.get(\"latestWorkOrder\");\n        node.warn(\"✓ VERIFIED:\");\n        node.warn(stored);\n\n        msg.payload = workOrder;\n\n        node.status({\n            fill: \"green\",\n            shape: \"dot\",\n            text: \"stored with \" + workOrder.parts.length + \" parts\"\n        });\n\n        return [msg, null];\n\n    } catch (e) {\n        node.warn(\"❌ ERROR: \" + e.message);\n        node.warn(e.stack);\n    }\n}\n\nif (retries < max) {\n    retries += 1;\n    flow.set(\"orchestrate_retries\", retries);\n    msg._retry = retries;\n\n    node.status({\n        fill: \"yellow\",\n        shape: \"ring\",\n        text: `retry ${retries}/${max}`\n    });\n\n    return [null, msg];\n}\n\nnode.status({\n    fill: \"red\",\n    shape: \"ring\",\n    text: `failed after ${retries}`\n});\n\nreturn null;\n",
+        "outputs": 2,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1920,
+        "y": 1400,
+        "wires": [
+            [
+                "337a3561fbb29c47"
+            ],
+            [
+                "237b50500e3e29c5",
+                "42bcb68ebd12e6cb"
+            ]
+        ]
+    },
+    {
+        "id": "337a3561fbb29c47",
+        "type": "debug",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "✓ Success - Stored",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 2210,
+        "y": 1360,
+        "wires": []
+    },
+    {
+        "id": "237b50500e3e29c5",
+        "type": "delay",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "Retry delay (2s)",
+        "pauseType": "delay",
+        "timeout": "2",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "outputs": 1,
+        "x": 2180,
+        "y": 1440,
+        "wires": [
+            [
+                "d4aa45d45731deb5"
+            ]
+        ]
+    },
+    {
+        "id": "42bcb68ebd12e6cb",
+        "type": "debug",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "Retry",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2150,
+        "y": 1480,
+        "wires": []
+    },
+    {
+        "id": "596c827f39027040",
+        "type": "inject",
+        "z": "e3b69648ac87b4fb",
+        "g": "9528f8fe38bdea78",
+        "name": "Save Example Work Order",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payloadType": "date",
+        "x": 2590,
+        "y": 1160,
+        "wires": [
+            [
+                "1ee2e87f92a25d8e"
+            ]
+        ]
+    },
+    {
+        "id": "1ee2e87f92a25d8e",
+        "type": "function",
+        "z": "e3b69648ac87b4fb",
+        "g": "9528f8fe38bdea78",
+        "name": "Save Global JSON",
+        "func": "let workOrder = {\n    offset: 1402,\n    status: \"created\",\n    workorder: \"1402\",\n    created_by: \"watsonx_orchestrate\",\n    description: \"Work order created and enriched by Orchestrate\",\n    estimated_hours: 1,\n    facility: \"BEDFORD\",\n    machine_id: \"plant-north\",\n    priority: 1,\n    technician_assigned: false,\n    timestamp: new Date().toISOString(),\n    parts: [\n        {\n            name: \"Bearing kit\",\n            part_number: \"BK-4420\",\n            availability: \"in stock\"\n        },\n        {\n            name: \"Filter set\",\n            part_number: \"FS-2200\",\n            availability: \"in stock\"\n        },\n        {\n            name: \"Motor assembly\",\n            part_number: \"MA-9900\",\n            availability: \"backorder\"\n        }\n    ]\n};\n\nglobal.set(\"latestWorkOrder\", workOrder);\n\nnode.warn(\"✅ Saved to global context\");\nnode.warn(workOrder);\n\nmsg.payload = workOrder;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2890,
+        "y": 1160,
+        "wires": [
+            [
+                "1e2f3794da1c98eb"
+            ]
+        ]
+    },
+    {
+        "id": "1e2f3794da1c98eb",
+        "type": "debug",
+        "z": "e3b69648ac87b4fb",
+        "g": "9528f8fe38bdea78",
+        "name": "Saved Global Object",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 3180,
+        "y": 1160,
+        "wires": []
+    },
+    {
+        "id": "f9daaecd3a417ebc",
+        "type": "http in",
+        "z": "e3b69648ac87b4fb",
+        "g": "9528f8fe38bdea78",
+        "name": "GET /api/workorders",
+        "url": "/api/workorders",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 2570,
+        "y": 1300,
+        "wires": [
+            [
+                "72e00458e0e44585"
+            ]
+        ]
+    },
+    {
+        "id": "72e00458e0e44585",
+        "type": "function",
+        "z": "e3b69648ac87b4fb",
+        "g": "9528f8fe38bdea78",
+        "name": "Read Global JSON",
+        "func": "let wo = global.get(\"latestWorkOrder\");\n\nnode.warn(\"🔥 HTTP endpoint triggered\");\nnode.warn(\"📦 Global latestWorkOrder:\");\nnode.warn(wo);\n\nif (!wo) {\n    msg.statusCode = 204;\n    return msg;\n}\n\n// Send payload\nmsg.payload = wo;\nmsg.topic = \"maximo.workorders.responses\";\n\n// ✅ Clear after sending (important)\nglobal.set(\"latestWorkOrder\", null);\n\nnode.warn(\"✅ Work order sent and cleared from global context\");\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2890,
+        "y": 1300,
+        "wires": [
+            [
+                "a6fd482d76625c14",
+                "cb9e634b7f5c389f"
+            ]
+        ]
+    },
+    {
+        "id": "a6fd482d76625c14",
+        "type": "debug",
+        "z": "e3b69648ac87b4fb",
+        "g": "9528f8fe38bdea78",
+        "name": "Returned To Confluent",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 3210,
+        "y": 1260,
+        "wires": []
+    },
+    {
+        "id": "cb9e634b7f5c389f",
+        "type": "http response",
+        "z": "e3b69648ac87b4fb",
+        "g": "9528f8fe38bdea78",
+        "name": "HTTP JSON Response",
+        "statusCode": "200",
+        "headers": {
+            "content-type": "application/json"
+        },
+        "x": 3220,
+        "y": 1340,
+        "wires": []
+    },
+    {
+        "id": "b333a34115a04774",
+        "type": "inject",
+        "z": "e3b69648ac87b4fb",
+        "g": "dbc0eea7a729dd94",
+        "name": "Test Orchestrate Response",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"choices\":[{\"message\":{\"content\":\"{\\\"ok\\\":true,\\\"wonum\\\":\\\"1436\\\",\\\"siteid\\\":\\\"BEDFORD\\\",\\\"location\\\":\\\"plant-north\\\",\\\"longdescription_updated\\\":true,\\\"priority_updated\\\":true,\\\"validated\\\":true,\\\"parts\\\":[{\\\"name\\\":\\\"Bearing kit\\\",\\\"part_number\\\":\\\"BK-4420\\\",\\\"availability\\\":\\\"in stock\\\"},{\\\"name\\\":\\\"Seal assembly\\\",\\\"part_number\\\":\\\"SA-9901\\\",\\\"availability\\\":\\\"in stock\\\"},{\\\"name\\\":\\\"Lubricant\\\",\\\"part_number\\\":\\\"LUB-500\\\",\\\"availability\\\":\\\"in stock\\\"}]}\"}}]}",
+        "payloadType": "json",
+        "x": 1850,
+        "y": 1520,
+        "wires": [
+            [
+                "19385ac8ea1deaf7"
+            ]
+        ]
+    },
+    {
+        "id": "dbd185775bfc4ef7",
+        "type": "comment",
+        "z": "e3b69648ac87b4fb",
+        "name": "Send WxO response to Confluent",
+        "info": "",
+        "x": 2570,
+        "y": 1100,
+        "wires": []
+    }
+]

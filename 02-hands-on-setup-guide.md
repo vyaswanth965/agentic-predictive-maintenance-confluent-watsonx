@@ -37,11 +37,11 @@ The order matters. Flink needs a message already published (step 2 before 3), an
 | Docker | For the backend. On macOS we used **Colima**. |
 | `ngrok` (or similar) | Only if you cannot deploy the backend to a public host. |
 
-Clone the repository and work from the lab folder:
+Clone this repository and work from the lab folder. It contains the lab code the posts describe, copied from an IBM client-bootcamp exercise with credentials removed:
 
 ```bash
-git clone <your-repo-url>
-cd confluent-client-bootcamp/usecases/maintenance/lab
+git clone https://github.com/vyaswanth965/agentic-predictive-maintenance-confluent-watsonx.git
+cd agentic-predictive-maintenance-confluent-watsonx/usecases/maintenance/lab
 ```
 
 ---
@@ -221,7 +221,7 @@ The API needs these to tail the topics (for the live window and recent anomalies
 ### 4.3 Bring it up
 
 ```bash
-cd confluent-client-bootcamp
+cd agentic-predictive-maintenance-confluent-watsonx
 docker-compose -f instructor/maintenance/deploy/docker-compose.yml up --build -d
 ```
 
@@ -706,4 +706,3 @@ Also **stop the Flink statement** in Confluent Cloud when you are done, because 
 - Tune the sensitivity: change `0.95`, `minTrainingSize` and the window size, then watch alert volume change.
 - Go back to **[Part 1](./01-architecture-agentic-predictive-maintenance.md)** for the design reasoning and the production-hardening checklist.
 
-<!-- AUTHOR TODO: replace <your-repo-url>, add screenshots (dashboard, Flink statement Running, the received email), and re-run the guide on a clean machine before publishing. -->

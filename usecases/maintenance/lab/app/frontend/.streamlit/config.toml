@@ -1,0 +1,23 @@
+[server]
+port = 8080
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+# Hide the "Deploy" button and related developer items in the top-right.
+# Docs: https://docs.streamlit.io/develop/api-reference/configuration/config.toml
+#   "viewer"  — hides Deploy + Settings, keeps Rerun / Clear-cache hamburger
+#   "minimal" — hides almost everything (even the hamburger menu)
+[client]
+toolbarMode = "viewer"
+
+# Lock Streamlit's built-in widgets to light mode so they stop picking up the
+# browser's dark preference and clashing with our Carbon palette.
+[theme]
+base                = "light"
+primaryColor        = "#0f62fe"   # Blue 60
+backgroundColor     = "#ffffff"
+secondaryBackgroundColor = "#f4f4f4"   # Gray 10
+textColor           = "#161616"   # Gray 100
+font                = "sans serif"

@@ -1,0 +1,73 @@
+## instructor/deploy/docker-compose.yml
+##
+## Instructor-only stack. Runs investigator-api (FastAPI + Postgres) and the
+## MCP server locally so instructors can verify the backend before a lab.
+##
+## Build context for both images is the repo root — run from there:
+##
+##   docker compose -f instructor/maintenance/deploy/docker-compose.yml up --build
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: maintenance-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: maintenance
+      POSTGRES_USER: maintenance
+      POSTGRES_PASSWORD: maintenance
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../mcp/dbs/setup:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maintenance -d maintenance"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  investigator-api:
+    build:
+      context: ../../..
+      dockerfile: instructor/maintenance/deploy/api.Dockerfile.compose
+    container_name: investigator-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      INVESTIGATOR_DATABASE_URL: postgresql://investigator_ro:investigator_ro@postgres:5432/maintenance
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  mcp-server:
+    build:
+      context: ../../..
+      dockerfile: instructor/maintenance/mcp/Dockerfile
+    container_name: maintenance-mcp-server
+    restart: unless-stopped
+    depends_on:
+      investigator-api:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      INVESTIGATOR_API_URL: http://investigator-api:8080
+      MCP_TRANSPORT: sse
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8000"
+    ports:
+      - "8000:8000"
+
+volumes:
+  postgres_data:
